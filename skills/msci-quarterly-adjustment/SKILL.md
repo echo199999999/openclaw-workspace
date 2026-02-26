@@ -60,6 +60,8 @@ python3 skills/msci-quarterly-adjustment/scripts/print_summary.py \
 
 ## Enrichment instructions (Chinese name + exchange code)
 
+### A) First-pass batch enrichment
+
 For rows missing `chinese_name` / `exchange_code`:
 
 1. Batch names by 10-20 rows.
@@ -68,7 +70,36 @@ For rows missing `chinese_name` / `exchange_code`:
    - `chinese_name`
    - `exchange_code` (format like `HKEX:00656`, `SZSE:200596`, `SSE:900905`, `NYSE:XXXX`, `NASDAQ:XXXX`)
 3. Cross-check with official exchange/company pages when uncertain.
-4. Mark low-confidence rows with an internal note before final delivery.
+4. Write two files:
+   - `hk_china_changes_enriched.csv`
+   - `hk_china_unresolved.csv` (rows still missing Chinese name and/or code)
+
+### B) Fallback for unresolved rows (Chrome + Grok)
+
+When unresolved count is small (e.g., 1-10 rows), do targeted lookup via browser:
+
+1. Ensure Chrome Relay is connected (`profile="chrome"`).
+2. Open `grok.com` and query each unresolved English name with ticker hints.
+3. For each unresolved row, capture:
+   - final Chinese name (if no standard Chinese name exists, keep English and add note)
+   - exchange code
+4. Example queries:
+   - `GENFLEET THERAPEUTICS H 对应中文名称和交易所代码`
+   - `SUPERX AI TECHNOLOGY ticker SUPX 中文名和交易所代码`
+5. Update `hk_china_changes_enriched.csv`, regenerate `hk_china_unresolved.csv`, and target unresolved=0 when possible.
+
+### C) Final user delivery step (mandatory)
+
+After enrichment completes:
+
+1. Paste final results to user in chat (not only file path).
+2. If list is long, paste by grouped sections:
+   - `booklet -> index_name -> change_type`
+3. Always include summary:
+   - total rows
+   - enriched rows
+   - unresolved rows
+4. If unresolved remains, list unresolved rows explicitly with reason.
 
 ## Output schema
 
