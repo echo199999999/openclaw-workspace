@@ -93,13 +93,37 @@ When unresolved count is small (e.g., 1-10 rows), do targeted lookup via browser
 After enrichment completes:
 
 1. Paste final results to user in chat (not only file path).
-2. If list is long, paste by grouped sections:
-   - `booklet -> index_name -> change_type`
+2. If list is long, paste by grouped sections.
 3. Always include summary:
    - total rows
    - enriched rows
    - unresolved rows
 4. If unresolved remains, list unresolved rows explicitly with reason.
+
+### D) Output formatting standard (user-facing)
+
+Use this exact header/body style for readability:
+
+```text
+--------------------------------------------Nov25,SmallCap,MSCI HONG KONG INDEX,Additions--------------------------------------------
+HBM HOLDINGS,和铂医药-B,HKEX:02142
+DICKSON CONCEPTS INTL,迪生创建,HKEX:00113
+```
+
+Formatting rules:
+
+1. Header format must be exactly:
+   - `--------------------------------------------{review},{booklet},{index_name},{change_type}--------------------------------------------`
+2. Do **not** repeat booklet twice in header.
+   - Correct: `Nov25,SmallCap,MSCI HONG KONG INDEX,Additions`
+   - Wrong: `SmallCap,Nov25,SmallCap,MSCI HONG KONG INDEX,Additions`
+3. Body row format must be exactly:
+   - `{english_name},{chinese_name},{exchange_code}`
+4. One security per line, no markdown table.
+5. Group order preference:
+   - `Standard -> SmallCap -> Micro -> OVC -> ChinaA`
+   - Inside each booklet: `MSCI CHINA INDEX` then `MSCI HONG KONG INDEX`
+   - Inside each index: `Additions` then `Deletions`
 
 ## Output schema
 
