@@ -1,0 +1,5 @@
+booklet,source_file,index_name,summary_add,summary_del,section_add,section_del,match
+Standard,Standard.pdf,MSCI CHINA INDEX,37,16,37,16,YES
+SmallCap,SmallCap.pdf,MSCI CHINA INDEX,21,11,21,11,YES
+SmallCap,SmallCap.pdf,MSCI HONG KONG INDEX,5,3,5,3,YES
+Micro,Micro.pdf,MSCI HONG KONG INDEX,9,4,9,4,YES

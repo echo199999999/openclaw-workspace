@@ -57,6 +57,11 @@ def split_section_blocks(section_text: str):
 
     def to_items(block):
         items = []
+        noise_exact = {
+            "ASIA PACIFIC",
+            "AMERICAS",
+            "EUROPE, MIDDLE EAST AND AFRICA",
+        }
         for ln in block.splitlines():
             t = clean_line(ln)
             if not t or t.lower() == "none":
@@ -64,6 +69,10 @@ def split_section_blocks(section_text: str):
             if t.startswith("MSCI ") and t.endswith(" INDEX"):
                 break
             if t.startswith("Page ") or "All rights reserved" in t:
+                continue
+            if t in noise_exact:
+                continue
+            if t.startswith("MSCI Global "):
                 continue
             items.append(t)
         return items

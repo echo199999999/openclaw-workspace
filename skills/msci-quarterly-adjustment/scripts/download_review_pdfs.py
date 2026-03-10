@@ -21,7 +21,13 @@ MONTH_MAP = {
 
 
 def fetch_bytes(url: str) -> bytes:
-    with urllib.request.urlopen(url) as r:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36"
+        },
+    )
+    with urllib.request.urlopen(req) as r:
         return r.read()
 
 
@@ -40,20 +46,51 @@ def parse_review_label_to_code(label: str) -> str:
     return f"{mon}{yy}"
 
 
+def url_exists(url: str) -> bool:
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36"
+            },
+        )
+        with urllib.request.urlopen(req) as r:
+            return (r.status or 200) < 400
+    except Exception:
+        return False
+
+
 def resolve_latest_review_code() -> str:
-    url = "https://www.msci.com/indexes/index-resources/index-review"
-    html = fetch_bytes(url).decode("utf-8", errors="ignore")
+    # Try parsing MSCI page first
+    try:
+        url = "https://www.msci.com/indexes/index-resources/index-review"
+        html = fetch_bytes(url).decode("utf-8", errors="ignore")
 
-    # Prefer selected option
-    m = re.search(r"<option[^>]*selected[^>]*>([^<]+)</option>", html, re.I)
-    if not m:
-        # fallback to first option in dropdown list
-        m = re.search(r"<option[^>]*>([^<]+Index Review[^<]*)</option>", html, re.I)
-    if not m:
-        raise RuntimeError("Cannot resolve latest review from MSCI page")
+        m = re.search(r"<option[^>]*selected[^>]*>([^<]+)</option>", html, re.I)
+        if not m:
+            m = re.search(r"<option[^>]*>([^<]+Index Review[^<]*)</option>", html, re.I)
+        if m:
+            label = re.sub(r"\s+", " ", m.group(1)).strip()
+            return parse_review_label_to_code(label)
+    except Exception:
+        pass
 
-    label = re.sub(r"\s+", " ", m.group(1)).strip()
-    return parse_review_label_to_code(label)
+    # Fallback: probe likely quarterly review codes, newest first
+    from datetime import datetime
+
+    now = datetime.now()
+    years = [now.year, now.year - 1, now.year - 2]
+    months = ["Nov", "Aug", "May", "Feb"]
+
+    for y in years:
+        yy = str(y)[-2:]
+        for mon in months:
+            code = f"{mon}{yy}"
+            st_url = BOOKLETS["Standard"].format(r=code)
+            if url_exists(st_url):
+                return code
+
+    raise RuntimeError("Cannot resolve latest review from MSCI page or URL probing")
 
 
 def main():
